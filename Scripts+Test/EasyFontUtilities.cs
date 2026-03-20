@@ -105,8 +105,14 @@ public class EasyFontUtilities
 	public static void ReplaceBuiltinWithSimple()
 	{
 		Undo.SetCurrentGroupName("Replaced texts");
-		var textMeshes = Object.FindObjectsOfType<TextMesh>();
-		foreach(var t in textMeshes)
+		var textMeshes =
+#if UNITY_2023_1_OR_NEWER
+			Object.FindObjectsByType<TextMesh>(sortMode: FindObjectsSortMode.None)
+#else
+			Object.FindObjectsOfType<TextMesh>()
+#endif
+            ;
+        foreach (var t in textMeshes)
 		{
 			var nt = Undo.AddComponent<SimpleTextMesh>(t.gameObject);
 			nt.text = t.text;
@@ -121,19 +127,19 @@ public class EasyFontUtilities
 				Undo.DestroyObjectImmediate(renderer);
 			Undo.DestroyObjectImmediate(t);
 		}
-		var guiTexts = Object.FindObjectsOfType<GUIText>();
-		foreach(var t in guiTexts)
-		{
-			var nt = Undo.AddComponent<SimpleGUIText>(t.gameObject);
-			nt.text = t.text;
-			nt.anchor = t.anchor;
-			nt.characterSize = 1.0f;
-			if (t.fontSize != 0)
-				nt.characterSize *= t.fontSize / 12.0f;
-			nt.color = t.color;
-			nt.pixelOffset = t.pixelOffset;
-			Undo.DestroyObjectImmediate(t);
-		}
+		//var guiTexts = Object.FindObjectsOfType<GUIText>();
+		//foreach(var t in guiTexts)
+		//{
+		//	var nt = Undo.AddComponent<SimpleGUIText>(t.gameObject);
+		//	nt.text = t.text;
+		//	nt.anchor = t.anchor;
+		//	nt.characterSize = 1.0f;
+		//	if (t.fontSize != 0)
+		//		nt.characterSize *= t.fontSize / 12.0f;
+		//	nt.color = t.color;
+		//	nt.pixelOffset = t.pixelOffset;
+		//	Undo.DestroyObjectImmediate(t);
+		//}
 	}
-	#endif
+#endif
 }
